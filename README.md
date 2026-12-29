@@ -1,4 +1,4 @@
-# agentcore-harness-workbench
+# agent-workbench
 
 Message any Amazon Bedrock AgentCore harness from your laptop, with your own AWS session, from a local page or the command line. Edit a skill or a prompt, run the harness with it seconds later, and see every tool call, the answer and the token use. Nothing is deployed, and the harness itself is never changed.
 
