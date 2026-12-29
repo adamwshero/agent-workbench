@@ -1,0 +1,51 @@
+name: Release
+
+# A push to main is tagged and released when the commits since the last tag include:
+#
+#   feat!: (any type with a !) or a BREAKING CHANGE: footer   major
+#   feat:                                                     minor
+#   fix: or perf:                                             patch
+#
+# Other types (docs:, chore:, ci:, refactor:, test:) wait for the next release.
+# A squash merge counts by its PR title, so the title needs the prefix.
+on:
+  push:
+    branches: [main]
+
+# One run at a time, so two quick merges can't claim the same version.
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # every commit and tag, to work out the version
+
+      - name: Tag and release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          LATEST=$(git tag --sort=-version:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n1)
+          RANGE="${LATEST:+$LATEST..}HEAD"
+          IFS=. read -r MAJOR MINOR PATCH <<< "${LATEST:-v0.0.0}"
+          MAJOR=${MAJOR#v}
+
+          SUBJECTS=$(git log --format=%s "$RANGE")
+          if grep -qE '^[a-zA-Z]+(\([^)]+\))?!:' <<< "$SUBJECTS" ||
+             git log --format=%b "$RANGE" | grep -qE '^BREAKING[ -]CHANGE:'; then
+            NEXT="v$((MAJOR + 1)).0.0"
+          elif grep -qE '^feat(\([^)]+\))?:' <<< "$SUBJECTS"; then
+            NEXT="v$MAJOR.$((MINOR + 1)).0"
+          elif grep -qE '^(fix|perf)(\([^)]+\))?:' <<< "$SUBJECTS"; then
+            NEXT="v$MAJOR.$MINOR.$((PATCH + 1))"
+          else
+            echo "::notice::No feat, fix or perf commits since ${LATEST:-the first commit}, so no release."
+            exit 0
+          fi
+
+          gh release create "$NEXT" --target "$GITHUB_SHA" --title "$NEXT" --generate-notes
