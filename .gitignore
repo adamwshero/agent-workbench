@@ -1,0 +1,17 @@
+# Personal settings: local paths and AWS profile
+workbench.toml
+
+# Your own copy of callers.example, and your saved inputs for callers
+callers/
+jobs/
+
+# Run history: each run's message and everything it did
+runs/
+
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+
+# Git repositories added in the page for their skills (see git_skills)
+skill-sources.json

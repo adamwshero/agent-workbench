@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Workbench</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<button id="sidebar-toggle" class="icon-button" type="button" title="Hide sidebar" aria-label="Hide sidebar" aria-controls="sidebar" aria-expanded="true">
+  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="2.25" y="3" width="13.5" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7 3.5v11" stroke="currentColor" stroke-width="1.3"/></svg>
+</button>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Workbench">
+    <div class="sidebar-head">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand">Agent Workbench</span>
+    </div>
+    <h2 class="sidebar-label sidebar-title" id="platform-label">Cloud Provider</h2>
+    <div class="platform-tabs" role="tablist" aria-labelledby="platform-label">
+      <button class="platform-tab" id="tab-aws" type="button" role="tab" data-platform="aws" aria-controls="panel-aws" aria-selected="true">AWS</button>
+      <button class="platform-tab" id="tab-gcp" type="button" role="tab" data-platform="gcp" aria-controls="panel-gcp" aria-selected="false">GCP</button>
+    </div>
+    <div class="tab-body">
+      <button id="new-run" class="new-run" type="button" title="Open Run setup for a new run, with the page cleared">
+        <span class="new-run-icon" aria-hidden="true">+</span>New run
+      </button>
+    </div>
+    <h2 class="sidebar-label">
+      <button id="runs-fold" class="section-toggle" type="button" aria-expanded="true" aria-controls="history" title="Collapse Recent Runs">Recent Runs
+        <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </h2>
+    <ul id="history" class="history"></ul>
+  </aside>
+  <div class="workspace">
+    <div class="main-scroll" id="main-scroll">
+      <main class="main">
+        <div id="notice" class="notice" hidden></div>
+        <section class="setup-card" aria-labelledby="setup-title">
+          <div class="setup-bar">
+          <button id="setup-toggle" class="setup-head" type="button" aria-expanded="true" aria-controls="setup-body">
+            <svg class="chevron" width="12" height="12" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span id="setup-title" class="setup-title">Run setup</span>
+            <span id="setup-summary" class="setup-summary"></span>
+          </button>
+          <button id="stop" class="stop" type="button" hidden title="Ends the local process only. The harness session keeps running in AWS.">Stop</button>
+          </div>
+          <div id="setup-body" class="setup-body">
+          <section class="controls" id="panel-aws" role="tabpanel" aria-labelledby="tab-aws">
+            <div class="setup-fields">
+              <div class="field-pair" id="profile-field">
+                <label class="field" title="Every read and run in AWS uses this profile, from your AWS config and credentials files. It starts as aws_profile in workbench.toml.">AWS profile <select id="aws-profile"></select></label>
+                <div id="aws-identity" class="note"></div>
+              </div>
+              <div class="field-stack">
+                <div class="switches" role="group" aria-label="Agents">
+                  <label class="toggle" title="Run on Amazon Bedrock AgentCore: message one of its harnesses, alone or through one of your callers.">
+                    <span>Bedrock AgentCore</span><input type="checkbox" id="platform-agentcore" checked><span class="switch"></span>
+                  </label>
+                  <div id="tool-switches" role="group" aria-label="Tools"></div>
+                </div>
+                <div id="platform-hint" class="hint" hidden>Turn on an agent platform to pick a harness and run.</div>
+                <div id="tools-note" class="note" title="Every other tool is removed from the run, whatever the harness itself allows."></div>
+                <details id="left-out" class="hint" hidden><summary id="left-out-count"></summary><pre id="left-out-tools"></pre></details>
+              </div>
+              <div class="setup-box" id="harness-setup" role="group" aria-labelledby="harness-setup-title">
+                <div class="setup-box-title" id="harness-setup-title">Harness setup</div>
+                <div class="setup-box-body">
+                  <label class="field">Harness <select id="harness"></select></label>
+                  <div class="field-stack">
+                    <label class="field" title="What your own code sends this harness with each message, read from where it is defined.">Caller <select id="caller"></select></label>
+                    <label class="field" id="job-field" hidden title="A saved input for this caller: the fields that fill its prompt.">Caller Job <select id="job"></select></label>
+                    <div id="job-note" class="hint"></div>
+                  </div>
+                  <div class="box-notes">
+                    <div id="caller-note" class="hint"></div>
+                    <div class="hint callers-source"><span id="callers-from"></span><button id="read-callers" class="link-button accent" type="button" hidden title="Run this command again">Read again</button></div>
+                    <!-- Shown while workbench.toml has no [callers] table. -->
+                    <div id="connect-callers" class="connect-callers" hidden>
+                      <div class="hint">No callers yet. Open your coding agent in the repository that calls your harnesses and paste this:</div>
+                      <div class="copy-row"><pre id="connect-request"></pre><button id="copy-request" type="button">Copy</button></div>
+                      <div id="copy-problem" class="hint error" role="alert"></div>
+                      <div class="hint">Already in files? Name their folder in the [callers] table of workbench.toml instead.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="setup-box" id="skill-setup" role="group" aria-labelledby="skill-setup-title">
+                <div class="setup-box-title" id="skill-setup-title">Skill setup</div>
+                <div class="setup-box-body">
+                  <!-- Where the skills load from in the first column, and which version of them in the second. -->
+                  <div class="field-stack" id="skills-field">
+                    <label class="field">Skill Source
+                      <select id="skills-source">
+                        <option value="deployed" selected>As deployed</option>
+                        <option value="git">Git</option>
+                        <option value="s3">S3</option>
+                        <option value="local">Local</option>
+                      </select>
+                    </label>
+                    <div class="field-stack" id="s3-detail" hidden>
+                      <label class="field">Bucket
+                        <input type="text" id="s3-bucket" spellcheck="false" autocomplete="off" placeholder="my-skills-bucket">
+                      </label>
+                      <label class="field">Path
+                        <input type="text" id="s3-path" spellcheck="false" autocomplete="off" placeholder="prefix holding skill folders">
+                      </label>
+                    </div>
+                    <div class="field-stack" id="git-detail" hidden>
+                      <label class="field" id="git-project-field">Project
+                        <select id="git-project" title="A git repository added below, on any host your git reaches"></select>
+                      </label>
+                      <div class="project-actions">
+                        <button id="add-git-toggle" class="link-button accent" type="button" aria-controls="add-git-row" aria-expanded="false">Add a Git project</button>
+                        <button id="remove-git" class="link-button" type="button" hidden title="Take this repository off the list; it can be added again">Remove</button>
+                      </div>
+                      <div class="field-stack" id="add-git-row" hidden>
+                        <label class="field" for="add-git-url">Add a Git project</label>
+                        <div class="builder-row">
+                          <input type="text" id="add-git-url" spellcheck="false" autocomplete="off"
+                                 placeholder="gitlab.com/group/project, or a clone URL">
+                          <button id="add-git" type="button" title="Check that your git reaches it, then add it">Add</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="field-stack" id="skills-detail" hidden>
+                      <label class="field">Path
+                        <input type="text" id="skills-dir" spellcheck="false" autocomplete="off"
+                               title="A folder of skill folders, each with its SKILL.md, such as the skills directory of your skills repository's checkout.">
+                      </label>
+                    </div>
+                  </div>
+                  <div class="field-stack" id="git-version" hidden>
+                    <label class="field" id="git-tag-field" hidden>Tag
+                      <select id="git-tag"></select>
+                    </label>
+                  </div>
+                  <div class="field-stack" id="local-version" hidden>
+                    <label class="field" id="skills-version-field" hidden>Version
+                      <select id="skills-version" title="Working copy reads the folder on disk, uncommitted edits included. A branch is read from git, so your checkout is not touched."></select>
+                    </label>
+                    <div id="skills-checkout" class="hint"></div>
+                  </div>
+                  <div class="box-notes" id="skills-notes">
+                    <div id="skills-note" class="hint"></div>
+                    <div id="uploads-hint" class="hint" hidden>Git and Local are off. A harness cannot read your laptop, so their skills are uploaded to an S3 bucket first, and workbench.toml names none. Set bucket in its [skills] table, then reload.</div>
+                  </div>
+                  <div id="skills-none" class="hint" hidden></div>
+                </div>
+              </div>
+            </div>
+            <div class="setup-send">
+              <label class="field" id="job-message-field" hidden title="What this job sends: the caller's prompt with the job's fields in place. Change either where it is defined.">Message
+                <textarea id="job-message" rows="5" readonly></textarea>
+              </label>
+              <label class="field" id="message-field">Message
+                <textarea id="message" rows="3" spellcheck="true"></textarea>
+              </label>
+              <div class="buttons">
+                <button id="run" class="primary" type="button">Run</button>
+              </div>
+            </div>
+          </section>
+        <section class="controls platform-empty" id="panel-gcp" role="tabpanel" aria-labelledby="tab-gcp" hidden>
+          <p>No GCP agents are connected yet.</p>
+          <p class="hint">Agents on Vertex AI Agent Engine and GKE come in a later step.</p>
+        </section>
+          </div>
+        </section>
+        <div id="thread" class="thread"></div>
+        <form id="reply" class="reply" hidden>
+          <textarea id="reply-text" rows="3" placeholder="Reply to the harness" aria-label="Reply to the harness"></textarea>
+          <div class="reply-actions">
+            <span class="hint">The harness keeps the conversation in its session, so only your new message is sent. ⌘↵ sends.</span>
+            <button type="submit" class="primary send" title="Reply" aria-label="Reply">
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3.5M3.75 7.5 8 3.25l4.25 4.25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+</div>
+</body>
+</html>

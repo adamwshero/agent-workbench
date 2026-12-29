@@ -1,0 +1,43 @@
+# make setup writes workbench.toml (git-ignored) from this file, filling in what it finds; edit it there.
+
+# A profile from your AWS config, for the account your harnesses are in.
+# An SSO profile needs a session first: aws sso login --profile <profile>
+aws_profile = "default"
+# The region your harnesses are in.
+aws_region = "us-east-1"
+
+# Put in front of every harness session id, so your runs stand apart from others in the harness logs.
+session_prefix = "dev-yourname"
+
+# Tools besides the skills tool that your runs may call for real. Every other tool is removed from a run, whatever the
+# harness itself allows. A gateway's tool is named @<the harness's name for the gateway>/<target>___<tool>:
+#   opt_in_tools = ["@gateway/search___query"]
+opt_in_tools = []
+
+# Optional: more tools, each with a switch in the page that is off until you turn it on for a run. Name each switch as
+# you like; the value is the tool. Uncomment the table to use it.
+# [tool_switches]
+# "Code search" = "@gateway/search___code"
+
+# Optional: your callers, read from where your own code has them each time a run starts, so there is no copy to keep.
+# README.md says what a caller holds. Uncomment the table to use it, with either dir or command.
+# [callers]
+# A folder with one JSON or TOML file per caller:
+# dir = "~/my-service/callers"
+# Or a program that prints every caller as one JSON object, whatever they are written in. It runs on your laptop when the
+# page opens and when a run starts, under the AWS profile and region in use. No shell reads it, so write paths in full:
+# command = ["terraform", "-chdir=/path/to/infra", "output", "-json", "callers"]
+# Your saved inputs for them, one JSON file each: <jobs_dir>/<caller>/<job>.json.
+# jobs_dir = "jobs"
+# The tools these callers may call for real from here. Any other tool one names is left out of its runs, and listed. For
+# all of a gateway's tools, write "@gateway"; a * inside a name is any part of it.
+# may_call = []
+
+# Optional: Git and Local skill sources upload to this bucket, which the harness's role must be able to read.
+# Uncomment the table to use them. Without it a run loads its skills as deployed, or from an S3 path.
+# [skills]
+# A run uploads the harness's skills it finds under workbench/<session_prefix>/<run id>/. The workbench never deletes
+# an upload, so give the bucket a lifecycle rule that expires workbench/.
+# bucket = "my-skills-bucket"
+# The skills folder the page offers for Local: one folder per skill, each with its SKILL.md.
+# local_dir = "~/my-skills/skills"

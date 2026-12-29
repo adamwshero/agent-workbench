@@ -1,0 +1,166 @@
+{
+  "request": {
+    "runtimeSessionId": "assistant-0123456789abcdef0123456789abcdef",
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "text": "write it up"
+          }
+        ]
+      }
+    ],
+    "systemPrompt": [
+      {
+        "text": "You write short reports."
+      }
+    ],
+    "model": {
+      "bedrockModelConfig": {
+        "modelId": "global.anthropic.claude-opus-5-5",
+        "additionalParams": {
+          "additionalModelRequestFields": {
+            "output_config": {
+              "effort": "xhigh"
+            }
+          }
+        }
+      }
+    },
+    "skills": [
+      {
+        "git": {
+          "url": "https://x",
+          "path": "skills/code-style"
+        }
+      }
+    ],
+    "allowedTools": [
+      "@submit_notes",
+      "skills"
+    ],
+    "timeoutSeconds": 720
+  },
+  "events": [
+    {
+      "messageStart": {
+        "role": "assistant"
+      }
+    },
+    {
+      "contentBlockDelta": {
+        "contentBlockIndex": 0,
+        "delta": {
+          "reasoningContent": {
+            "text": "Let me look."
+          }
+        }
+      }
+    },
+    {
+      "contentBlockDelta": {
+        "contentBlockIndex": 0,
+        "delta": {
+          "reasoningContent": {
+            "text": " More."
+          }
+        }
+      }
+    },
+    {
+      "contentBlockStop": {
+        "contentBlockIndex": 0
+      }
+    },
+    {
+      "contentBlockDelta": {
+        "contentBlockIndex": 1,
+        "delta": {
+          "text": "Reading the data."
+        }
+      }
+    },
+    {
+      "contentBlockStart": {
+        "contentBlockIndex": 2,
+        "start": {
+          "toolUse": {
+            "toolUseId": "t1",
+            "name": "submit_notes"
+          }
+        }
+      }
+    },
+    {
+      "contentBlockDelta": {
+        "contentBlockIndex": 2,
+        "delta": {
+          "toolUse": {
+            "input": "{\"verdict\": "
+          }
+        }
+      }
+    },
+    {
+      "contentBlockDelta": {
+        "contentBlockIndex": 2,
+        "delta": {
+          "toolUse": {
+            "input": "\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}"
+          }
+        }
+      }
+    },
+    {
+      "contentBlockStop": {
+        "contentBlockIndex": 2
+      }
+    },
+    {
+      "messageStop": {
+        "stopReason": "tool_use"
+      }
+    },
+    {
+      "messageStart": {
+        "role": "user"
+      }
+    },
+    {
+      "contentBlockStart": {
+        "contentBlockIndex": 0,
+        "start": {
+          "toolResult": {
+            "toolUseId": "t1"
+          }
+        }
+      }
+    },
+    {
+      "messageStop": {
+        "stopReason": "tool_result"
+      }
+    },
+    {
+      "metadata": {
+        "usage": {
+          "inputTokens": 10,
+          "outputTokens": 5
+        },
+        "metrics": {
+          "latencyMs": 900
+        }
+      }
+    },
+    {
+      "hookEvent": {
+        "name": "x"
+      }
+    }
+  ],
+  "golden": {
+    "harness_call": "\n=== harness call, session dev-test-assistant-0123456789abcdef0123456789abcdef ===\nmodel global.anthropic.claude-opus-5-5, effort xhigh, timeout 720 s\nsystem prompt 24 chars, sha256 0e3d0bbd8e87\nallowed tools ['@submit_notes', 'skills']\nskills ['code-style']\nprompt 11 chars\n",
+    "stream": "\n--- message 1 (assistant) ---\n\n(thinking) Let me look. More.\nReading the data.\n-> tool call: submit_notes\n   input: {\"verdict\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...\n\n--- stop: tool_use ---\n\n--- message 2 (user) ---\n\n[toolResult]\n\n--- stop: tool_result ---\nusage {\"inputTokens\": 10, \"outputTokens\": 5}, latency 900 ms\n\n! hookEvent: {\"name\": \"x\"}\n"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "project": "Acme Web",
+  "version": "2.3.1",
+  "changes": [
+    "Exports over 10,000 rows no longer time out",
+    "Refactor the billing client",
+    "Search results load as you type"
+  ]
+}
