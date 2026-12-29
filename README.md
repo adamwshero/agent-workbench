@@ -306,6 +306,10 @@ Agents drive the workbench from the command line; nothing needs the page.
 - Only the AWS profile follows the page's pick. `aws_region`, `[callers]`, the `[skills]` bucket and `opt_in_tools` stay as `workbench.toml` sets them, so runs in two regions need an edit between them.
 - A harness or caller that loads any skill from `awsSkills`, or from the root of a git repository, runs only with its skills as deployed.
 
+## Roadmap
+
+**Agents on Google Cloud.** Support for Google Cloud's Agent Platform, which Google now calls the [Gemini platform](https://docs.cloud.google.com/gemini/platform/overview), is on the roadmap. Until then, the workbench reaches only Amazon Bedrock AgentCore, and the page's **GCP** tab has no agents to run.
+
 ## Tests
 
 ```bash
