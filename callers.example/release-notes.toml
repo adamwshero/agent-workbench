@@ -1,0 +1,32 @@
+# A caller: a harness, and what your code sends it with every message. To try this one, copy callers.example to callers,
+# which git ignores, set harness to one of yours, and add this to workbench.toml:
+#   [callers]
+#   dir = "callers"
+#   jobs_dir = "callers"
+#   may_call = []
+# For your own callers, point dir or command at the place your code already reads them from instead of copying them here.
+
+# The harness's name, id or ARN. A name is looked up in the account and region you run in; an ARN ties the caller to one.
+harness = "my_harness"
+
+# Optional: the message, for callers whose message is a template. A job's field goes wherever a $ comes before its name;
+# write $$ for a dollar sign. Leave prompt out when your code builds the message, and you type it for each run.
+prompt = """
+Write the release notes for $project $version from these merged changes:
+
+$changes
+"""
+
+# Optional: InvokeHarness parameters, named as AWS names them. What is not here stays as the harness has it.
+[request]
+# The tools the agent may call in production. A run from here calls only the ones may_call lists in workbench.toml.
+allowedTools = []
+
+[[request.systemPrompt]]
+text = """
+You write release notes for the people who use a product, not for its developers. Put breaking changes first, then new
+features, then fixes, one line each. Leave out changes a user cannot see. Use only the changes you are given.
+"""
+
+# [request.model.bedrockModelConfig]
+# modelId = "your-model-or-inference-profile-id"

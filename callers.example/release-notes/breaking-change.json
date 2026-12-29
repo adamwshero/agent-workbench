@@ -1,0 +1,9 @@
+{
+  "project": "Acme Web",
+  "version": "3.0.0",
+  "changes": [
+    "Add saved searches",
+    "The v1 export API is removed; use v2",
+    "Bump the test runner"
+  ]
+}

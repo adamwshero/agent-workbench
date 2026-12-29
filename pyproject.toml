@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentcore-harness-workbench"
+version = "0.1.0"
+description = "Message Amazon Bedrock AgentCore harnesses from your laptop, with skills you are still editing."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "boto3>=1.44.5",  # the first we know lists, reads and invokes AgentCore harnesses
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+workbench = "workbench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+workbench = ["ui/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
