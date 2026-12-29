@@ -2,6 +2,25 @@
 
 Message any Amazon Bedrock AgentCore harness from your laptop, with your own AWS session, from a local page or the command line. Edit a skill or a prompt, run the harness with it seconds later, and see every tool call, the answer and the token use. Nothing is deployed, and the harness itself is never changed.
 
+## Contents
+
+- [How it works](#how-it-works)
+- [Getting started](#getting-started)
+  - [workbench.toml](#workbenchtoml)
+- [Use the page](#use-the-page)
+- [Use the command line](#use-the-command-line)
+- [Callers](#callers)
+  - [Connect callers with your coding agent](#connect-callers-with-your-coding-agent)
+  - [What a caller holds](#what-a-caller-holds)
+  - [Jobs](#jobs)
+- [Skills](#skills)
+- [Run history](#run-history)
+- [Safety](#safety)
+- [For agents](#for-agents)
+- [Limits](#limits)
+- [Roadmap](#roadmap)
+- [Tests](#tests)
+
 ## How it works
 
 Every InvokeHarness call may replace the harness's own settings, such as its allowed tools, skills, system prompt and model, for that call only. The workbench uses that for everything it changes:
