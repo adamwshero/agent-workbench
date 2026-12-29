@@ -7,7 +7,8 @@ name: Release
 #   fix: or perf:                                             patch
 #
 # Other types (docs:, chore:, ci:, refactor:, test:) wait for the next release.
-# A squash merge counts by its PR title, so the title needs the prefix.
+# A squash merge counts by its title, which GitHub fills in with the PR's title, or with the
+# commit's when the PR has only one.
 on:
   push:
     branches: [main]
@@ -24,9 +25,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: main # the newest commit, even when this run had to wait or is a re-run
           fetch-depth: 0 # every commit and tag, to work out the version
 
-      - name: Tag and release
+      - name: Bump, tag and release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -48,4 +50,15 @@ jobs:
             exit 0
           fi
 
-          gh release create "$NEXT" --target "$GITHUB_SHA" --title "$NEXT" --generate-notes
+          # pyproject.toml holds the version too, so commit the new one and release that commit.
+          VERSION=${NEXT#v}
+          sed -i "s/^version = .*/version = \"$VERSION\"/" pyproject.toml
+          grep -qx "version = \"$VERSION\"" pyproject.toml || { echo "::error::pyproject.toml has no version line to update."; exit 1; }
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git commit -qam "chore: bump version to $VERSION"
+            git push origin main
+          fi
+
+          gh release create "$NEXT" --target "$(git rev-parse HEAD)" --title "$NEXT" --generate-notes
