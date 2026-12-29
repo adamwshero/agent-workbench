@@ -107,7 +107,7 @@ The sidebar has a tab for each cloud provider, with **New run** and that provide
 
 AWS's Run setup holds the fields below. Harness, Caller and Caller Job are in its **Harness setup** box, and Skill Source is in **Skill setup**. Message and **Run** are to the right of them, or under them in a narrow window.
 
-![Run setup: an AWS profile with its account and role, the Code search tool switched on, a harness, a caller and its job, and skills from a local folder with uncommitted changes.](docs/images/run-setup.png)
+![Run setup: an AWS profile with its account and role, a harness, a caller and its job, and skills from a local folder with uncommitted changes.](docs/images/run-setup.png)
 
 - **AWS profile:** the profile every read and run in AWS uses, picked from the profiles in your AWS config and credentials files (`~/.aws/config` and `~/.aws/credentials`, or wherever `AWS_CONFIG_FILE` and `AWS_SHARED_CREDENTIALS_FILE` point). The line beside it shows the account and role it signs in as (through IAM Identity Center, the permission set), because opt-in tools act in that account. A profile with no session shows the `aws sso login` command to run, then a reload picks up the new session; the page never logs in for you. The profile cannot change while a run is going.
 - **Bedrock AgentCore:** the agent platform the run goes to. The tool switches, both boxes and Message belong to it, so they show only while it is on.
@@ -129,7 +129,7 @@ A run shows:
 - **Agent activity**, folded into counts per tool. Open it to follow the harness's text, thinking and tool calls live, each call with its input. A local skill lists its changed files and their diff there.
 - **Answer**, the text of the harness's last message and what it called a caller's inline function with, and **Raw events**.
 
-![Agent activity, opened: the changed line of a local skill against its deployed version, then the harness's thinking, its three tool calls with their inputs, and its text.](docs/images/agent-activity.png)
+![Agent activity, opened: the changed line of a local skill against its deployed version, then the harness's thinking, its two tool calls, and its text.](docs/images/agent-activity.png)
 
 Under a run that finished with a text answer, **Reply** continues the conversation in the same harness session. **Run again**, on a conversation's first turn, sends it again in a new session, with the Skill Source and tool switches now in Run setup: edit a skill or a caller's prompt, save, and click it. Recent Runs marks such a run with a `↻ 2` badge. It lists the 5 newest conversations, each with its replies folded under it, until **Show More**. A run is named by its caller's job or its message's first line, or by the id you gave it with `--run-id`.
 
