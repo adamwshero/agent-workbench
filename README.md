@@ -2,6 +2,8 @@
 
 Message any Amazon Bedrock AgentCore harness from your laptop, with your own AWS session, from a local page or the command line. Edit a skill or a prompt, run the harness with it seconds later, and see every tool call, the answer and the token use. Nothing is deployed, and the harness itself is never changed.
 
+![The page after a run: the job sent, the harness's outcome, time and tokens, the tools and skills it used, and its answer. The sidebar lists recent runs.](docs/images/run.png)
+
 ## Contents
 
 - [How it works](#how-it-works)
@@ -76,7 +78,7 @@ It never overwrites an existing `workbench.toml`. It uses `python3.12`; name ano
 
 `make doctor` checks everything a run needs, in order, and names the fix for each failure: Python and the AWS CLI, that `workbench.toml` loads, your AWS session, that your role can list the harnesses in your region, with a `[callers]` table that your callers can be read and, with a `[skills]` table, whether local skills can be compared with the deployed ones. Only a run checks invoking the harness and uploading to the skills bucket.
 
-`make ui` prints a URL with a session token and opens it in your browser. The token changes each time the server starts, so use the URL it prints. Ctrl-C stops the server and any run that is going. `make ui PORT=8790` uses another port.
+`make ui` serves the workbench on localhost, at `http://127.0.0.1:8765`. It prints the full URL, with a session token, and opens it in your browser. The page needs that token, which changes each time the server starts, so use the URL it prints. Ctrl-C stops the server and any run that is going. `make ui PORT=8790` uses another port.
 
 Commands run outside `make` must run from the repo root, where the workbench reads `./workbench.toml`.
 
@@ -105,6 +107,8 @@ The sidebar has a tab for each cloud provider, with **New run** and that provide
 
 AWS's Run setup holds the fields below. Harness, Caller and Caller Job are in its **Harness setup** box, and Skill Source is in **Skill setup**. Message and **Run** are to the right of them, or under them in a narrow window.
 
+![Run setup: an AWS profile with its account and role, the Code search tool switched on, a harness, a caller and its job, and skills from a local folder with uncommitted changes.](docs/images/run-setup.png)
+
 - **AWS profile:** the profile every read and run in AWS uses, picked from the profiles in your AWS config and credentials files (`~/.aws/config` and `~/.aws/credentials`, or wherever `AWS_CONFIG_FILE` and `AWS_SHARED_CREDENTIALS_FILE` point). The line beside it shows the account and role it signs in as (through IAM Identity Center, the permission set), because opt-in tools act in that account. A profile with no session shows the `aws sso login` command to run, then a reload picks up the new session; the page never logs in for you. The profile cannot change while a run is going.
 - **Bedrock AgentCore:** the agent platform the run goes to. The tool switches, both boxes and Message belong to it, so they show only while it is on.
 - **Tool switches:** one for each tool in `[tool_switches]`, off whenever the page opens. Run, Reply and Run again use them as they are set. The line under them names every tool the run may call for real, wherever it is allowed. For a caller, the tools it has in production and the run leaves out are listed too.
@@ -124,6 +128,8 @@ A run shows:
 - **Chips** for the run id, each skill and where it loaded from, the tools removed or left out, the ones it may call for real, and what of the caller was not sent.
 - **Agent activity**, folded into counts per tool. Open it to follow the harness's text, thinking and tool calls live, each call with its input. A local skill lists its changed files and their diff there.
 - **Answer**, the text of the harness's last message and what it called a caller's inline function with, and **Raw events**.
+
+![Agent activity, opened: the changed line of a local skill against its deployed version, then the harness's thinking, its three tool calls with their inputs, and its text.](docs/images/agent-activity.png)
 
 Under a run that finished with a text answer, **Reply** continues the conversation in the same harness session. **Run again**, on a conversation's first turn, sends it again in a new session, with the Skill Source and tool switches now in Run setup: edit a skill or a caller's prompt, save, and click it. Recent Runs marks such a run with a `↻ 2` badge. It lists the 5 newest conversations, each with its replies folded under it, until **Show More**. A run is named by its caller's job or its message's first line, or by the id you gave it with `--run-id`.
 
