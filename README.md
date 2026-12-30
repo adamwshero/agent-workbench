@@ -1,6 +1,6 @@
 # agent-workbench
 
-Message any Amazon Bedrock AgentCore harness from your laptop, with your own AWS session, from a local page or the command line. Edit a skill or a prompt, run the harness with it seconds later, and see every tool call, the answer and the token use. Nothing is deployed, and the harness itself is never changed.
+Designed to allow humans to test skills used in plugins or agentic workflows before they get release for general use. Choose which caller you want to test, then choose a skill it should use, and send your test messages to get the response. Message any Amazon Bedrock AgentCore harness from your laptop, with your own AWS session, from a local page or the command line. Edit a skill or a prompt, run the harness with it seconds later, and see every tool call, the answer and the token use. Nothing is deployed, and the harness itself is never changed. Support for GCP Agent Platform is planned.
 
 ![The page after a run: the job sent, the harness's outcome, time and tokens, the tools and skills it used, and its answer. The sidebar lists recent runs.](docs/images/run.png)
 
